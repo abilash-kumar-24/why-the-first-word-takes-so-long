@@ -1,0 +1,12 @@
+{"role": "user", "content": "Remind me to call the dentist tomorrow at 9."}
+{"role": "assistant", "content": "Done, I'll remind you tomorrow at 9 am to call the dentist."}
+{"role": "user", "content": "Put lunch with Priya on Wednesday at half twelve for an hour."}
+{"role": "assistant", "content": "Booked lunch with Priya on Wednesday 16 December from 12:30 to 1:30 pm."}
+{"role": "user", "content": "What's on my calendar this Friday?"}
+{"role": "assistant", "content": "On Friday you have the team stand-up at 10 and a gym session at 6 pm."}
+{"role": "user", "content": "Move the gym to Saturday morning, same length."}
+{"role": "assistant", "content": "Moved your gym session to Saturday 19 December at 9 am for an hour."}
+{"role": "user", "content": "Set something with Sam next week, afternoon maybe."}
+{"role": "assistant", "content": "Which day next week, and what time in the afternoon works for you and Sam?"}
+{"role": "user", "content": "Tuesday at 3, call it project catch-up."}
+{"role": "assistant", "content": "Booked project catch-up with Sam on Tuesday 22 December at 3 pm."}

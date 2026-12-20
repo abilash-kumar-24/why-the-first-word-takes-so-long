@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the first word takes so long. Interactive results</title>
+<meta name="description" content="120 timed runs on two local models: how much of a voice assistant's wait before its first word comes from conversation length rather than model size. Interactive results with raw timings.">
+<style>
+.viz-root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface-1: #ffffff;
+  --text-primary: #191919; --text-secondary: #666666;
+  --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+  --series-1: #257de0; --series-2: #f47230;
+  --focus: #257de0;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series-1: #338ced; --series-2: #e76624; --focus: #338ced;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+  --series-1: #338ced; --series-2: #e76624; --focus: #338ced;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+.viz-root { background: var(--page); color: var(--text-primary); min-height: 100vh;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 32px 20px 64px; }
+a { color: var(--series-1); }
+header .eyebrow { color: var(--text-secondary); font-size: 13px; margin: 0 0 6px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; font-weight: 650; }
+h2 { font-size: 20px; margin: 0 0 4px; font-weight: 620; }
+.lede { font-size: 17px; max-width: 760px; margin: 0 0 14px; }
+.links { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; margin-bottom: 22px; }
+.topbar { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.theme-btn { font: inherit; font-size: 13px; color: var(--text-secondary); background: var(--surface-1);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; cursor: pointer; white-space: nowrap; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+.tile .label { color: var(--text-secondary); font-size: 13px; }
+.tile .value { font-size: 28px; font-weight: 620; margin: 2px 0; }
+.tile .sub { color: var(--text-secondary); font-size: 13px; }
+section.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px; padding: 22px 22px 18px; margin-bottom: 22px; }
+.sub-h { color: var(--text-secondary); margin: 0 0 14px; max-width: 780px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-secondary); margin: 0 0 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+.sw.line { height: 2px; border-radius: 1px; width: 14px; }
+.sw.band { opacity: 0.18; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+svg text { font-family: inherit; }
+svg .hit:focus { outline: none; }
+details.tv { margin-top: 12px; font-size: 13px; }
+details.tv > div { overflow-x: auto; }
+details.tv summary { cursor: pointer; color: var(--text-secondary); }
+details.tv table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+details.tv th, details.tv td { text-align: left; padding: 3px 12px 3px 0; border-bottom: 1px solid var(--grid); }
+details.tv th { color: var(--text-secondary); font-weight: 500; }
+.findings { margin: 12px 0 0; padding-left: 18px; font-size: 14px; }
+.findings li { margin: 4px 0; }
+#tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 13px; max-width: 360px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.14); }
+#tip div { display: flex; align-items: center; gap: 6px; }
+#tip strong { white-space: nowrap; }
+#tip .k { white-space: nowrap; }
+#tip .k { color: var(--text-secondary); }
+#tip strong { font-weight: 650; }
+footer { color: var(--text-secondary); font-size: 13px; }
+@media (max-width: 760px) { h1 { font-size: 27px; } }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <header>
+    <div class="topbar">
+      <p class="eyebrow">What Makes Applied AI Better · Post 2</p>
+      <button class="theme-btn" id="theme" type="button">Theme: auto</button>
+    </div>
+    <h1>Why the first word takes so long</h1>
+    <p class="lede">A calendar voice assistant was asked the same question on two local models, Qwen 2.5 1.5B and 7B, while the conversation history before it grew from 215 to 10,710 tokens. Caching was defeated, so every run paid to read the whole prompt. 120 timed runs, all below.</p>
+    <div class="links">
+      <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long">Repository</a>
+      <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long/tree/main/02-prefill-decode">Experiment, code and method</a>
+      <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long/tree/main/02-prefill-decode/results">Raw timings</a>
+    </div>
+  </header>
+
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+
+  <section class="card" aria-labelledby="h-ttft">
+    <h2 id="h-ttft">The wait before the first word grows with the prompt</h2>
+    <p class="sub-h">Time to first token at each prompt length: the line is the median of 10 runs, the shaded band runs from the fastest to the slowest run. Hover or focus the chart and use the arrow keys to read each length.</p>
+    <div class="legend" id="lg-ttft"></div>
+    <div id="ch-ttft"></div>
+    <details class="tv"><summary>Table view</summary><div id="tb-ttft"></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="h-rank">
+    <h2 id="h-rank">Prompt length mattered more than model size</h2>
+    <p class="sub-h">Every model and prompt length, ranked by median time to first token.</p>
+    <div class="legend" id="lg-rank"></div>
+    <div id="ch-rank"></div>
+    <details class="tv"><summary>Table view</summary><div id="tb-rank"></div></details>
+    <ul class="findings">
+      <li><b>Small model, long history, started later than big model, short history:</b> 1.5B at 10,710 tokens waited 20.7 s; 7B at 1,514 tokens waited 11.3 s.</li>
+      <li><b>On the 7B model,</b> cutting the prompt from 10,710 to 1,514 tokens shortened the wait 8.5 times; switching to the 1.5B model at the same 10,710 tokens shortened it 4.6 times.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-share">
+    <h2 id="h-share">For a short spoken reply, almost all the wait is before the first word</h2>
+    <p class="sub-h">Time to first token as a share of the whole reply time (at most 64 output tokens), median of 10 runs.</p>
+    <div class="legend" id="lg-share"></div>
+    <div id="ch-share"></div>
+    <details class="tv"><summary>Table view</summary><div id="tb-share"></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="h-dec">
+    <h2 id="h-dec">The reply itself slows down too, but much less</h2>
+    <p class="sub-h">Decode speed once the reply has started, median of 10 runs. Each new token attends over a longer context; that is post 3's topic.</p>
+    <div class="legend" id="lg-dec"></div>
+    <div id="ch-dec"></div>
+    <details class="tv"><summary>Table view</summary><div id="tb-dec"></div></details>
+  </section>
+
+  <section class="card" aria-labelledby="h-method">
+    <h2 id="h-method">Method and limits</h2>
+    <ul class="findings">
+      <li>Same system prompt and final question ("What do I have on Thursday afternoon?") every run; only the history grows: 0, 16, 64, 160, 320 and 520 messages. 10 runs per length, lengths shuffled each repeat. Streaming, temperature 0, at most 64 output tokens. A random nonce at the start of every request defeats prefix caching.</li>
+      <li>Qwen 2.5 1.5B and 7B (Q4_K_M) through Ollama 0.40.16 with a 16,384-token context, flash attention and a q8_0 KV cache, one request at a time, on a fanless MacBook Air (Apple M4, 16 GB). Run on 20 December 2026.</li>
+      <li>Ollama's default 4,096-token context silently cut the longest prompt to 4,087 tokens before the context was raised. Check prompt token counts in any timing test.</li>
+      <li>Two models from one family on one laptop: evidence of a pattern, not a benchmark. Hosted servers prefill far faster, so the seconds will not carry over; the shape should. Not measured yet: how much trimming history saves, and caching left on.</li>
+      <li>Every number here is computed from the committed raw timings by <code>analyze.py</code> and <code>export_site_data.py</code>.</li>
+    </ul>
+    <details class="tv"><summary>All 120 runs</summary><div id="tb-runs"></div></details>
+  </section>
+
+  <footer>Built from <a href="data.json">data.json</a>. MIT licence. Abilash Kumar, December 2026.</footer>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+</div>
+
+<script>
+"use strict";
+const COLOR = ["--series-1", "--series-2"]; // fixed by model order in data.json, never by rank
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
+const svgEl = (tag, attrs = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const cssv = (n) => `var(${n})`;
+const num = (x, d = 0) => x.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sec = (x) => (x < 10 ? num(x, 2) : num(x, 1)) + " s";
+const pct = (x) => Math.round(x * 100) + "%";
+let D, M;
+
+/* tooltip: values lead, labels follow; textContent only */
+const tip = $("#tip");
+function showTip(target, ev, rows) {
+  tip.replaceChildren(...rows.map(([strong, rest, color]) => {
+    const d = el("div");
+    if (color) d.append(el("i", { className: "sw line", style: `background:${cssv(color)}` }));
+    if (strong) d.append(el("strong", { textContent: strong }));
+    if (rest) d.append(el("span", { className: "k", textContent: rest }));
+    return d;
+  }));
+  tip.hidden = false;
+  const r = target.getBoundingClientRect();
+  let x = ev && ev.clientX != null ? ev.clientX + 14 : r.left + r.width / 2, y = ev && ev.clientY != null ? ev.clientY + 14 : r.top + 8;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  if (x + w > innerWidth - 8) x = Math.max(8, (ev && ev.clientX != null ? ev.clientX : x) - w - 14);
+  if (y + h > innerHeight - 8) y = Math.max(8, innerHeight - h - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.hidden = true; }
+function table(headers, rows) {
+  const t = el("table"); t.append(el("thead", {}, el("tr", {}, ...headers.map((h) => el("th", { textContent: h })))));
+  const tb = el("tbody"); rows.forEach((r) => tb.append(el("tr", {}, ...r.map((v) => el("td", { textContent: v }))))); t.append(tb); return t;
+}
+function legend(node, band, bar) {
+  node.replaceChildren(...M.flatMap((m, i) => [el("span", {}, el("i", { className: bar ? "sw" : "sw line", style: `background:${cssv(COLOR[i])}` }), m.name)]),
+    ...(band ? [el("span", {}, el("i", { className: "sw band", style: "background:var(--text-secondary)" }), "fastest to slowest run")] : []));
+}
+function niceStep(raw) { const p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map((k) => k * p).find((s) => s >= raw); }
+
+/* line chart with crosshair; x = prompt tokens, one series per model */
+function lineChart(node, o) {
+  const W = (node.clientWidth || 320), wide = W >= 600, H = 300;
+  const m = { l: 56, r: wide ? 132 : 28, t: 12, b: 42 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const xMax = Math.ceil(Math.max(...M.flatMap((s) => s.steps.map((p) => p.prompt_tokens))) / 2000) * 2000;
+  const rawTop = o.top ?? Math.max(...M.flatMap((s) => s.steps.map((p) => (o.hi ? o.hi(p) : o.value(p)))));
+  const step = o.step ?? niceStep(rawTop / 5), yTop = o.top ?? Math.ceil(rawTop / step) * step;
+  const x = (v) => m.l + (v / xMax) * pw, y = (v) => m.t + ph - (v / yTop) * ph;
+  const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.aria });
+  for (let v = 0; v <= yTop + 1e-9; v += step) {
+    svg.append(svgEl("line", { x1: m.l, x2: m.l + pw, y1: y(v), y2: y(v), stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    const t = svgEl("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", "font-size": 11, fill: "var(--text-secondary)", style: "font-variant-numeric: tabular-nums" });
+    t.textContent = o.tick(v); svg.append(t);
+  }
+  for (let v = 0; v <= xMax; v += wide ? 2000 : 4000) {
+    const t = svgEl("text", { x: x(v), y: m.t + ph + 18, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)", style: "font-variant-numeric: tabular-nums" });
+    t.textContent = num(v); svg.append(t);
+  }
+  const xt = svgEl("text", { x: m.l + pw / 2, y: H - 4, "text-anchor": "middle", "font-size": 12, fill: "var(--text-secondary)" });
+  xt.textContent = "Prompt tokens"; svg.append(xt);
+
+  if (o.lo) M.forEach((s, i) => {
+    const up = s.steps.map((p) => `${x(p.prompt_tokens)},${y(o.hi(p))}`), dn = s.steps.slice().reverse().map((p) => `${x(p.prompt_tokens)},${y(o.lo(p))}`);
+    svg.append(svgEl("polygon", { points: [...up, ...dn].join(" "), fill: cssv(COLOR[i]), opacity: 0.12 }));
+  });
+  M.forEach((s, i) => svg.append(svgEl("polyline", { points: s.steps.map((p) => `${x(p.prompt_tokens)},${y(o.value(p))}`).join(" "),
+    fill: "none", stroke: cssv(COLOR[i]), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" })));
+  M.forEach((s, i) => s.steps.forEach((p) => svg.append(svgEl("circle", { cx: x(p.prompt_tokens), cy: y(o.value(p)), r: 4, fill: cssv(COLOR[i]), stroke: "var(--surface-1)", "stroke-width": 2 }))));
+
+  // end labels only when there is room and the line ends sit well apart; the legend always names both
+  const ends = M.map((s) => { const p = s.steps.at(-1); return { x: x(p.prompt_tokens), y: y(o.value(p)), v: o.value(p) }; });
+  if (wide && Math.abs(ends[0].y - ends[1].y) >= 30) ends.forEach((e, i) => {
+    const a = svgEl("text", { x: e.x + 10, y: e.y - 2, "font-size": 12, fill: "var(--text-primary)" }); a.textContent = M[i].name;
+    const b = svgEl("text", { x: e.x + 10, y: e.y + 13, "font-size": 12, fill: "var(--text-secondary)", style: "font-variant-numeric: tabular-nums" }); b.textContent = o.fmt(e.v);
+    svg.append(a, b);
+  });
+
+  const cross = svgEl("line", { y1: m.t, y2: m.t + ph, stroke: "var(--axis)", "stroke-width": 1, visibility: "hidden" });
+  svg.append(cross);
+  const hit = svgEl("rect", { class: "hit", x: m.l, y: m.t, width: pw, height: ph, fill: "transparent", tabindex: 0 });
+  hit.setAttribute("aria-label", o.aria + ". Use the left and right arrow keys to read each prompt length.");
+  const xs = M[0].steps.map((p) => x(p.prompt_tokens));
+  let idx = 0;
+  const show = (ev) => {
+    cross.setAttribute("x1", xs[idx]); cross.setAttribute("x2", xs[idx]); cross.setAttribute("visibility", "visible");
+    const rows = [[`${num(M[0].steps[idx].prompt_tokens)} prompt tokens`, `${M[0].steps[idx].history_msgs} history messages`]];
+    M.forEach((s, i) => { rows.push([o.fmt(o.value(s.steps[idx])), s.name, COLOR[i]]); if (o.detail) rows.push(["", o.detail(s.steps[idx])]); });
+    showTip(hit, ev || { clientX: hit.getBoundingClientRect().left + xs[idx] - m.l, clientY: hit.getBoundingClientRect().top + 10 }, rows);
+  };
+  hit.addEventListener("pointermove", (ev) => {
+    const px = ev.clientX - svg.getBoundingClientRect().left;
+    idx = xs.reduce((b, v, i) => (Math.abs(v - px) < Math.abs(xs[b] - px) ? i : b), 0); show(ev);
+  });
+  const off = () => { cross.setAttribute("visibility", "hidden"); hideTip(); };
+  hit.addEventListener("pointerleave", off);
+  hit.addEventListener("focus", () => show());
+  hit.addEventListener("blur", off);
+  hit.addEventListener("keydown", (ev) => {
+    if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") { idx = Math.max(0, Math.min(xs.length - 1, idx + (ev.key === "ArrowRight" ? 1 : -1))); show(); ev.preventDefault(); }
+  });
+  svg.append(hit);
+  node.replaceChildren(svg);
+}
+
+/* ranked horizontal bars: one per model and prompt length */
+function rankChart(node) {
+  const rows = M.flatMap((s, i) => s.steps.map((p) => ({ s, i, p }))).sort((a, b) => a.p.ttft_median - b.p.ttft_median);
+  const W = (node.clientWidth || 320), labelW = W < 520 ? 118 : 190, valW = 64, rowH = 30, top = 4, bottom = 26;
+  const H = top + rows.length * rowH + bottom, plotR = W - valW;
+  const raw = rows.at(-1).p.ttft_median, step = niceStep(raw / (W < 520 ? 2.5 : 5)), xMax = Math.ceil(raw / step) * step;
+  const x = (v) => labelW + (v / xMax) * (plotR - labelW);
+  const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Median time to first token for every model and prompt length, ranked" });
+  for (let v = 0; v <= xMax + 1e-9; v += step) {
+    svg.append(svgEl("line", { x1: x(v), x2: x(v), y1: top, y2: H - bottom, stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
+    const t = svgEl("text", { x: x(v), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)", style: "font-variant-numeric: tabular-nums" });
+    t.textContent = num(v) + " s"; svg.append(t);
+  }
+  rows.forEach(({ s, i, p }, r) => {
+    const cy = top + r * rowH + rowH / 2, bh = 18, x0 = x(0), w = Math.max(1, x(p.ttft_median) - x0), y0 = cy - bh / 2;
+    const a = svgEl("text", { x: 0, y: cy - 2, "font-size": 12, fill: "var(--text-primary)" }); a.textContent = s.name;
+    const b = svgEl("text", { x: 0, y: cy + 11, "font-size": 11, fill: "var(--text-secondary)" }); b.textContent = `${num(p.prompt_tokens)} tokens`;
+    const rad = Math.min(4, w / 2);
+    const bar = svgEl("path", { d: `M${x0},${y0} h${w - rad} a${rad},${rad} 0 0 1 ${rad},${rad} v${bh - 2 * rad} a${rad},${rad} 0 0 1 -${rad},${rad} h-${w - rad} z`, fill: cssv(COLOR[i]) });
+    const v = svgEl("text", { x: x0 + w + 6, y: cy + 4, "font-size": 12, fill: "var(--text-primary)", style: "font-variant-numeric: tabular-nums" }); v.textContent = sec(p.ttft_median);
+    const hit = svgEl("rect", { class: "hit", x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent", tabindex: 0 });
+    hit.setAttribute("aria-label", `${s.name}, ${num(p.prompt_tokens)} prompt tokens: median ${sec(p.ttft_median)}`);
+    const rowsFn = () => [[sec(p.ttft_median), `median · ${s.name} · ${num(p.prompt_tokens)} tokens`, COLOR[i]], ["", `p90 ${sec(p.ttft_p90)} · range ${sec(p.ttft_min)}–${sec(p.ttft_max)}`]];
+    hit.addEventListener("pointermove", (ev) => { bar.setAttribute("opacity", 0.8); showTip(hit, ev, rowsFn()); });
+    hit.addEventListener("pointerleave", () => { bar.removeAttribute("opacity"); hideTip(); });
+    hit.addEventListener("focus", () => { bar.setAttribute("opacity", 0.8); showTip(hit, null, rowsFn()); });
+    hit.addEventListener("blur", () => { bar.removeAttribute("opacity"); hideTip(); });
+    svg.append(a, b, bar, v, hit);
+  });
+  node.replaceChildren(svg);
+}
+
+function renderTiles() {
+  const [a, b] = M, la = a.steps.at(-1), lb = b.steps.at(-1), fa = a.steps[0], fb = b.steps[0];
+  const shortB = b.steps.filter((p) => p.ttft_median < la.ttft_median).at(-1); // longest big-model prompt that still beat the small model's longest
+  const tiles = [
+    ["Added wait per 1,000 prompt tokens", `${num(a.added_per_1k_fit, 1)} s · ${num(b.added_per_1k_fit, 1)} s`, `${a.name} · ${b.name}, straight-line fit`],
+    [`Wait before the first word at ${num(la.prompt_tokens)} tokens`, `${sec(la.ttft_median)} · ${sec(lb.ttft_median)}`, `at ${num(fa.prompt_tokens)} tokens: ${sec(fa.ttft_median)} · ${sec(fb.ttft_median)}`],
+    ["Small model, long history vs big model, short history", `${sec(la.ttft_median)} vs ${sec(shortB.ttft_median)}`, `${a.name} at ${num(la.prompt_tokens)} tokens · ${b.name} at ${num(shortB.prompt_tokens)}`],
+    ["Share of the wait before the first word", `${pct(la.share_before_first)} · ${pct(lb.share_before_first)}`, `at ${num(la.prompt_tokens)} tokens; ${pct(fa.share_before_first)} · ${pct(fb.share_before_first)} at ${num(fa.prompt_tokens)}`],
+  ];
+  $("#tiles").replaceChildren(...tiles.map(([l, v, s]) => el("div", { className: "tile" }, el("div", { className: "label", textContent: l }), el("div", { className: "value", textContent: v }), el("div", { className: "sub", textContent: s }))));
+}
+
+function stepRows(cols) { return M.flatMap((s) => s.steps.map((p) => [s.name, num(p.prompt_tokens), ...cols(p)])); }
+function renderTables() {
+  $("#tb-ttft").replaceChildren(table(["Model", "Prompt tokens", "Median", "p90", "Fastest", "Slowest", "Added per 1,000 tokens since previous length"],
+    stepRows((p) => [sec(p.ttft_median), sec(p.ttft_p90), sec(p.ttft_min), sec(p.ttft_max), p.added_per_1k_since_prev == null ? "" : sec(p.added_per_1k_since_prev)])));
+  $("#tb-rank").replaceChildren(table(["Rank", "Model", "Prompt tokens", "Median time to first token"],
+    M.flatMap((s) => s.steps.map((p) => [s, p])).sort((a, b) => a[1].ttft_median - b[1].ttft_median).map(([s, p], i) => [String(i + 1), s.name, num(p.prompt_tokens), sec(p.ttft_median)])));
+  $("#tb-share").replaceChildren(table(["Model", "Prompt tokens", "Share before first token", "Median total time"], stepRows((p) => [pct(p.share_before_first), sec(p.total_median)])));
+  $("#tb-dec").replaceChildren(table(["Model", "Prompt tokens", "Decode tokens/s", "Prefill tokens/s"], stepRows((p) => [num(p.decode_tok_s, 1), num(p.prefill_tok_s)])));
+  const name = Object.fromEntries(M.map((s) => [s.label, s.name]));
+  $("#tb-runs").replaceChildren(table(["Model", "History messages", "Repeat", "Prompt tokens", "Time to first token", "Total time", "Decode tokens/s"],
+    D.runs.slice().sort((a, b) => a.label.localeCompare(b.label) || a.history_msgs - b.history_msgs || a.rep - b.rep)
+      .map((r) => [name[r.label], String(r.history_msgs), String(r.rep), num(r.prompt_tokens), num(r.ttft_s, 3) + " s", num(r.total_s, 3) + " s", r.decode_tok_per_s == null ? "" : num(r.decode_tok_per_s, 1)])));
+}
+
+function renderCharts() {
+  lineChart($("#ch-ttft"), { value: (p) => p.ttft_median, lo: (p) => p.ttft_min, hi: (p) => p.ttft_max, fmt: sec, tick: (v) => num(v) + " s",
+    detail: (p) => `p90 ${sec(p.ttft_p90)} · range ${sec(p.ttft_min)}–${sec(p.ttft_max)}`,
+    aria: "Median time to first token against prompt tokens, for both models, with the fastest-to-slowest band" });
+  rankChart($("#ch-rank"));
+  lineChart($("#ch-share"), { value: (p) => p.share_before_first, fmt: pct, tick: pct, top: 1, step: 0.2,
+    detail: (p) => `of ${sec(p.total_median)} total`, aria: "Share of the reply time spent before the first token, against prompt tokens, for both models" });
+  lineChart($("#ch-dec"), { value: (p) => p.decode_tok_s, fmt: (v) => num(v, 1) + " tokens/s", tick: (v) => num(v),
+    detail: (p) => `prefill ${num(p.prefill_tok_s)} tokens/s`, aria: "Decode speed in tokens per second against prompt tokens, for both models" });
+}
+
+const themes = ["auto", "light", "dark"];
+$("#theme").addEventListener("click", () => {
+  const cur = document.documentElement.dataset.theme || "auto", next = themes[(themes.indexOf(cur) + 1) % 3];
+  if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+  $("#theme").textContent = "Theme: " + next;
+});
+let resizeT; addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(renderCharts, 150); });
+
+fetch("data.json").then((r) => r.json()).then((data) => {
+  D = data; M = D.models;
+  legend($("#lg-ttft"), true); legend($("#lg-rank"), false, true); legend($("#lg-share")); legend($("#lg-dec"));
+  renderTiles(); renderTables(); renderCharts();
+}).catch((e) => { $("#tiles").replaceChildren(el("p", { textContent: "Could not load data.json (" + e.message + "). Open this page through a web server, not as a local file." })); });
+</script>
+</body>
+</html>
