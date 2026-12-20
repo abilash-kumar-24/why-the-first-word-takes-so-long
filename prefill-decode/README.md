@@ -2,7 +2,7 @@
 
 ## Question
 
-In a voice assistant, the first spoken word is what people notice. How much of the wait before it comes from prompt length rather than model size? And once the reply starts, does the prompt slow that down too? Two follow-ups: how much does trimming the history save, and does the same pattern hold on a hosted model in the cloud?
+In a voice-enabled conversational agent, the first spoken word is what people notice. How much of the wait before it comes from prompt length rather than model size? And once the reply starts, does the prompt slow that down too? Two follow-ups: how much does trimming the history save, and does the same pattern hold on a hosted model in the cloud?
 
 ## Why it matters
 
@@ -10,7 +10,7 @@ A reply has two phases. **Prefill** reads the whole prompt in one parallel pass,
 
 ## Setup
 
-The same calendar voice assistant (`system_prompt.txt`) gets the same final question every time: "What do I have on Thursday afternoon?" Only the conversation history before it grows, the way it does in a real session.
+The same voice-enabled calendar agent (`system_prompt.txt`) gets the same final question every time: "What do I have on Thursday afternoon?" Only the conversation history before it grows, the way it does in a real session.
 
 | | |
 |---|---|
@@ -87,7 +87,7 @@ For your own provider, change `--base-url`, `--model` and `--key-env`. Then:
 5. **Caching stays defeated.** The nonce at the start of the prompt stops provider-side prompt caching too, so you measure the uncached worst case.
 6. **Compare by history length, not by token count, across models.** Different tokenizers count the same history differently: 160 messages were 3,450 tokens on Qwen 2.5 and 3,783 on Qwen 3.8.
 
-What to take from your run: the slope (`added per 1,000 tokens` in `results/summary.md`) times your longest realistic conversation is the worst-case wait before the first word.
+What to take from your run: the slope (`added per 1,000 tokens` in `results/summary.md`) times your longest realistic conversation is an uncached, single-request estimate of the wait before the first word. Under load, queueing adds to it; with prefix caching on, the cached part costs close to nothing.
 
 ## Known gotchas
 

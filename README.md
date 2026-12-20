@@ -1,12 +1,12 @@
 # Why the first word takes so long
 
-A voice assistant feels slow when it is silent before its first word. This repo measures where that silence comes from: the length of the conversation the assistant has to re-read on every turn, or the size of the model.
+A voice-enabled conversational agent feels slow when it is silent before its first word. This repo measures where that silence comes from: the length of the conversation the agent has to re-read on every turn, or the size of the model.
 
 **Interactive results:** [abilash-kumar-24.github.io/why-the-first-word-takes-so-long](https://abilash-kumar-24.github.io/why-the-first-word-takes-so-long/) (every run, model by model).
 
 ## What was measured
 
-A calendar voice assistant got the same question every time, "What do I have on Thursday afternoon?", while the conversation history before it grew from 0 to 520 messages (215 to 10,710 tokens).
+A voice-enabled conversational agent for a calendar got the same question every time, "What do I have on Thursday afternoon?", while the conversation history before it grew from 0 to 520 messages (215 to 10,710 tokens).
 
 - **Laptop:** Qwen 2.5 1.5B and 7B through Ollama on a MacBook Air (Apple M4, 16 GB). 6 lengths x 10 runs x 2 models = 120 runs.
 - **Trimming:** the longest history sent in full, or cut to the last 20 messages plus a five-sentence summary. 40 runs.
@@ -17,11 +17,11 @@ Caching was defeated in every run, so each number is the worst case: the model r
 ## How to read the numbers
 
 - **Token:** the unit a model reads and writes, a word or a piece of one. 10,710 tokens here is a long chat session.
-- **Time to first token (TTFT):** seconds from sending the request to the first word of the reply. In a voice assistant, this is the silence the user hears.
+- **Time to first token (TTFT):** seconds from sending the request to the first word of the reply. In a voice-enabled agent, this is the silence the user hears.
 - **Prefill:** the model reading the whole prompt before it can write anything. It grows with prompt length and makes up most of TTFT.
 - **Decode:** writing the reply, one token at a time, after the first one.
 - **Median:** the typical run. **p90:** the slowest 10% of runs start above this.
-- **Added wait per 1,000 tokens:** how many seconds each extra 1,000 prompt tokens adds (straight-line fit). Multiply it by your longest realistic conversation to estimate your worst-case wait.
+- **Added wait per 1,000 tokens:** how many seconds each extra 1,000 prompt tokens adds (straight-line fit). Multiplied by your longest realistic conversation, it gives an uncached, single-request estimate of the wait. Queueing under load adds to it; prefix caching takes the cached part off.
 
 ## Key results
 
