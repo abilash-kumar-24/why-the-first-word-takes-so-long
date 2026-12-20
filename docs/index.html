@@ -11,7 +11,7 @@
   --page: #f9f9f9; --surface-1: #ffffff;
   --text-primary: #191919; --text-secondary: #666666;
   --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-  --series-1: #257de0; --series-2: #f47230;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
   --focus: #257de0;
 }
 @media (prefers-color-scheme: dark) {
@@ -20,7 +20,7 @@
     --page: #0b0b0b; --surface-1: #191919;
     --text-primary: #efefef; --text-secondary: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-    --series-1: #338ced; --series-2: #e76624; --focus: #338ced;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --focus: #338ced;
   }
 }
 :root[data-theme="dark"] .viz-root {
@@ -28,7 +28,7 @@
   --page: #0b0b0b; --surface-1: #191919;
   --text-primary: #efefef; --text-secondary: #9c9c9c;
   --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-  --series-1: #338ced; --series-2: #e76624; --focus: #338ced;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --focus: #338ced;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -88,7 +88,7 @@ footer { color: var(--text-secondary); font-size: 13px; }
       <button class="theme-btn" id="theme" type="button">Theme: auto</button>
     </div>
     <h1>Why the first word takes so long</h1>
-    <p class="lede">A calendar voice assistant was asked the same question on two local models, Qwen 2.5 1.5B and 7B, while the conversation history before it grew from 215 to 10,710 tokens. Caching was defeated, so every run paid to read the whole prompt. 120 timed runs, all below.</p>
+    <p class="lede">A calendar voice assistant was asked the same question on two local models, Qwen 2.5 1.5B and 7B, while the conversation history before it grew from 215 to 10,710 tokens. Caching was defeated, so every run paid to read the whole prompt. Then two follow-ups: trimming the history, and the same test on a hosted model in the cloud. Every run is below.</p>
     <div class="links">
       <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long">Repository</a>
       <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long/tree/main/02-prefill-decode">Experiment, code and method</a>
@@ -118,6 +118,15 @@ footer { color: var(--text-secondary); font-size: 13px; }
     </ul>
   </section>
 
+  <section class="card" aria-labelledby="h-trim">
+    <h2 id="h-trim">Trimming the history is the cheapest fix</h2>
+    <p class="sub-h">The longest conversation (520 history messages) sent in full, or cut to the last 20 messages plus a five-sentence summary of the rest. Both versions ran alternately in random order, 10 times each per model. Median time to first token.</p>
+    <div class="legend" id="lg-trim"></div>
+    <div id="ch-trim"></div>
+    <details class="tv"><summary>Table view</summary><div id="tb-trim"></div></details>
+    <ul class="findings" id="fd-trim"></ul>
+  </section>
+
   <section class="card" aria-labelledby="h-share">
     <h2 id="h-share">For a short spoken reply, almost all the wait is before the first word</h2>
     <p class="sub-h">Time to first token as a share of the whole reply time (at most 64 output tokens), median of 10 runs.</p>
@@ -134,16 +143,25 @@ footer { color: var(--text-secondary); font-size: 13px; }
     <details class="tv"><summary>Table view</summary><div id="tb-dec"></div></details>
   </section>
 
+  <section class="card" aria-labelledby="h-cloud">
+    <h2 id="h-cloud">In the cloud: the same shape, far smaller seconds</h2>
+    <p class="sub-h" id="sub-cloud"></p>
+    <div id="ch-cloud"></div>
+    <details class="tv"><summary>Table view</summary><div id="tb-cloud"></div></details>
+    <ul class="findings" id="fd-cloud"></ul>
+  </section>
+
   <section class="card" aria-labelledby="h-method">
     <h2 id="h-method">Method and limits</h2>
     <ul class="findings">
       <li>Same system prompt and final question ("What do I have on Thursday afternoon?") every run; only the history grows: 0, 16, 64, 160, 320 and 520 messages. 10 runs per length, lengths shuffled each repeat. Streaming, temperature 0, at most 64 output tokens. A random nonce at the start of every request defeats prefix caching.</li>
       <li>Qwen 2.5 1.5B and 7B (Q4_K_M) through Ollama 0.40.16 with a 16,384-token context, flash attention and a q8_0 KV cache, one request at a time, on a fanless MacBook Air (Apple M4, 16 GB). Run on 20 December 2026.</li>
       <li>Ollama's default 4,096-token context silently cut the longest prompt to 4,087 tokens before the context was raised. Check prompt token counts in any timing test.</li>
-      <li>Two models from one family on one laptop: evidence of a pattern, not a benchmark. Hosted servers prefill far faster, so the seconds will not carry over; the shape should. Not measured yet: how much trimming history saves, and caching left on.</li>
+      <li>Two models from one family on one laptop: evidence of a pattern, not a benchmark. The cloud run above kept the shape with far smaller seconds. Not measured yet: caching left on, and time to the first spoken sentence.</li>
+      <li>Trimming: one length, one summary, written by hand. Cloud: one provider (Groq), one model, free tier, up to 3,783 prompt tokens. Answers were graded by reading them; all are in the CSVs.</li>
       <li>Every number here is computed from the committed raw timings by <code>analyze.py</code> and <code>export_site_data.py</code>.</li>
     </ul>
-    <details class="tv"><summary>All 120 runs</summary><div id="tb-runs"></div></details>
+    <details class="tv"><summary id="sm-runs">All runs</summary><div id="tb-runs"></div></details>
   </section>
 
   <footer>Built from <a href="data.json">data.json</a>. MIT licence. Abilash Kumar, December 2026.</footer>
@@ -153,7 +171,7 @@ footer { color: var(--text-secondary); font-size: 13px; }
 
 <script>
 "use strict";
-const COLOR = ["--series-1", "--series-2"]; // fixed by model order in data.json, never by rank
+var COLOR = ["--series-1", "--series-2"]; // fixed by model order in data.json, never by rank
 const $ = (s) => document.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); e.append(...kids); return e; };
 const svgEl = (tag, attrs = {}) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
@@ -161,7 +179,7 @@ const cssv = (n) => `var(${n})`;
 const num = (x, d = 0) => x.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sec = (x) => (x < 10 ? num(x, 2) : num(x, 1)) + " s";
 const pct = (x) => Math.round(x * 100) + "%";
-let D, M;
+var D, M, C; // M: laptop models (colors 1-2), C: the cloud model (color 3)
 
 /* tooltip: values lead, labels follow; textContent only */
 const tip = $("#tip");
@@ -194,6 +212,7 @@ function niceStep(raw) { const p = 10 ** Math.floor(Math.log10(raw)); return [1,
 
 /* line chart with crosshair; x = prompt tokens, one series per model */
 function lineChart(node, o) {
+  const M = o.series || window.M, COLOR = o.colors || window.COLOR;
   const W = (node.clientWidth || 320), wide = W >= 600, H = 300;
   const m = { l: 56, r: wide ? 132 : 28, t: 12, b: 42 };
   const pw = W - m.l - m.r, ph = H - m.t - m.b;
@@ -224,7 +243,7 @@ function lineChart(node, o) {
 
   // end labels only when there is room and the line ends sit well apart; the legend always names both
   const ends = M.map((s) => { const p = s.steps.at(-1); return { x: x(p.prompt_tokens), y: y(o.value(p)), v: o.value(p) }; });
-  if (wide && Math.abs(ends[0].y - ends[1].y) >= 30) ends.forEach((e, i) => {
+  if (wide && (ends.length < 2 || Math.abs(ends[0].y - ends[1].y) >= 30)) ends.forEach((e, i) => {
     const a = svgEl("text", { x: e.x + 10, y: e.y - 2, "font-size": 12, fill: "var(--text-primary)" }); a.textContent = M[i].name;
     const b = svgEl("text", { x: e.x + 10, y: e.y + 13, "font-size": 12, fill: "var(--text-secondary)", style: "font-variant-numeric: tabular-nums" }); b.textContent = o.fmt(e.v);
     svg.append(a, b);
@@ -257,36 +276,46 @@ function lineChart(node, o) {
   node.replaceChildren(svg);
 }
 
-/* ranked horizontal bars: one per model and prompt length */
-function rankChart(node) {
-  const rows = M.flatMap((s, i) => s.steps.map((p) => ({ s, i, p }))).sort((a, b) => a.p.ttft_median - b.p.ttft_median);
+/* horizontal bars, one row each: {name, sub, value, color, tip: () => tooltip rows} */
+function barChart(node, rows, aria) {
   const W = (node.clientWidth || 320), labelW = W < 520 ? 118 : 190, valW = 64, rowH = 30, top = 4, bottom = 26;
   const H = top + rows.length * rowH + bottom, plotR = W - valW;
-  const raw = rows.at(-1).p.ttft_median, step = niceStep(raw / (W < 520 ? 2.5 : 5)), xMax = Math.ceil(raw / step) * step;
+  const raw = Math.max(...rows.map((r) => r.value)), step = niceStep(raw / (W < 520 ? 2.5 : 5)), xMax = Math.ceil(raw / step) * step;
   const x = (v) => labelW + (v / xMax) * (plotR - labelW);
-  const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Median time to first token for every model and prompt length, ranked" });
+  const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": aria });
   for (let v = 0; v <= xMax + 1e-9; v += step) {
     svg.append(svgEl("line", { x1: x(v), x2: x(v), y1: top, y2: H - bottom, stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }));
     const t = svgEl("text", { x: x(v), y: H - 8, "text-anchor": "middle", "font-size": 11, fill: "var(--text-secondary)", style: "font-variant-numeric: tabular-nums" });
     t.textContent = num(v) + " s"; svg.append(t);
   }
-  rows.forEach(({ s, i, p }, r) => {
-    const cy = top + r * rowH + rowH / 2, bh = 18, x0 = x(0), w = Math.max(1, x(p.ttft_median) - x0), y0 = cy - bh / 2;
-    const a = svgEl("text", { x: 0, y: cy - 2, "font-size": 12, fill: "var(--text-primary)" }); a.textContent = s.name;
-    const b = svgEl("text", { x: 0, y: cy + 11, "font-size": 11, fill: "var(--text-secondary)" }); b.textContent = `${num(p.prompt_tokens)} tokens`;
+  rows.forEach((row, r) => {
+    const cy = top + r * rowH + rowH / 2, bh = 18, x0 = x(0), w = Math.max(1, x(row.value) - x0), y0 = cy - bh / 2;
+    const a = svgEl("text", { x: 0, y: cy - 2, "font-size": 12, fill: "var(--text-primary)" }); a.textContent = row.name;
+    const b = svgEl("text", { x: 0, y: cy + 11, "font-size": 11, fill: "var(--text-secondary)" }); b.textContent = row.sub;
     const rad = Math.min(4, w / 2);
-    const bar = svgEl("path", { d: `M${x0},${y0} h${w - rad} a${rad},${rad} 0 0 1 ${rad},${rad} v${bh - 2 * rad} a${rad},${rad} 0 0 1 -${rad},${rad} h-${w - rad} z`, fill: cssv(COLOR[i]) });
-    const v = svgEl("text", { x: x0 + w + 6, y: cy + 4, "font-size": 12, fill: "var(--text-primary)", style: "font-variant-numeric: tabular-nums" }); v.textContent = sec(p.ttft_median);
+    const bar = svgEl("path", { d: `M${x0},${y0} h${w - rad} a${rad},${rad} 0 0 1 ${rad},${rad} v${bh - 2 * rad} a${rad},${rad} 0 0 1 -${rad},${rad} h-${w - rad} z`, fill: cssv(row.color) });
+    const v = svgEl("text", { x: x0 + w + 6, y: cy + 4, "font-size": 12, fill: "var(--text-primary)", style: "font-variant-numeric: tabular-nums" }); v.textContent = sec(row.value);
     const hit = svgEl("rect", { class: "hit", x: 0, y: cy - rowH / 2, width: W, height: rowH, fill: "transparent", tabindex: 0 });
-    hit.setAttribute("aria-label", `${s.name}, ${num(p.prompt_tokens)} prompt tokens: median ${sec(p.ttft_median)}`);
-    const rowsFn = () => [[sec(p.ttft_median), `median · ${s.name} · ${num(p.prompt_tokens)} tokens`, COLOR[i]], ["", `p90 ${sec(p.ttft_p90)} · range ${sec(p.ttft_min)}–${sec(p.ttft_max)}`]];
-    hit.addEventListener("pointermove", (ev) => { bar.setAttribute("opacity", 0.8); showTip(hit, ev, rowsFn()); });
+    hit.setAttribute("aria-label", `${row.name}, ${row.sub}: median ${sec(row.value)}`);
+    hit.addEventListener("pointermove", (ev) => { bar.setAttribute("opacity", 0.8); showTip(hit, ev, row.tip()); });
     hit.addEventListener("pointerleave", () => { bar.removeAttribute("opacity"); hideTip(); });
-    hit.addEventListener("focus", () => { bar.setAttribute("opacity", 0.8); showTip(hit, null, rowsFn()); });
+    hit.addEventListener("focus", () => { bar.setAttribute("opacity", 0.8); showTip(hit, null, row.tip()); });
     hit.addEventListener("blur", () => { bar.removeAttribute("opacity"); hideTip(); });
     svg.append(a, b, bar, v, hit);
   });
   node.replaceChildren(svg);
+}
+const ttftTip = (name, p, color, what) => () => [[sec(p.ttft_median), `median · ${name} · ${what}`, color], ["", `p90 ${sec(p.ttft_p90)} · range ${sec(p.ttft_min)}–${sec(p.ttft_max)}`]];
+const trimWhat = (t, s) => (s === t.full ? `full history, ${num(s.prompt_tokens)} tokens` : `last ${t.trimmed_to} messages + summary, ${num(s.prompt_tokens)} tokens`);
+function rankChart(node) {
+  barChart(node, M.flatMap((s, i) => s.steps.map((p) => ({ name: s.name, sub: `${num(p.prompt_tokens)} tokens`, value: p.ttft_median, color: COLOR[i],
+    tip: ttftTip(s.name, p, COLOR[i], `${num(p.prompt_tokens)} tokens`) }))).sort((a, b) => a.value - b.value),
+    "Median time to first token for every model and prompt length, ranked");
+}
+function trimChart(node) {
+  barChart(node, D.trim.flatMap((t) => { const i = M.findIndex((m) => m.label === t.label);
+    return [t.full, t.trimmed].map((s) => ({ name: t.name, sub: `${s === t.full ? "full" : "trimmed"}, ${num(s.prompt_tokens)} tokens`, value: s.ttft_median, color: COLOR[i], tip: ttftTip(t.name, s, COLOR[i], trimWhat(t, s)) })); }),
+    "Median time to first token with the full history and with a trimmed history, per model");
 }
 
 function renderTiles() {
@@ -298,6 +327,9 @@ function renderTiles() {
     ["Small model, long history vs big model, short history", `${sec(la.ttft_median)} vs ${sec(shortB.ttft_median)}`, `${a.name} at ${num(la.prompt_tokens)} tokens · ${b.name} at ${num(shortB.prompt_tokens)}`],
     ["Share of the wait before the first word", `${pct(la.share_before_first)} · ${pct(lb.share_before_first)}`, `at ${num(la.prompt_tokens)} tokens; ${pct(fa.share_before_first)} · ${pct(fb.share_before_first)} at ${num(fa.prompt_tokens)}`],
   ];
+  for (const t of D.trim) tiles.push([`${t.name}: history trimmed to the last ${t.trimmed_to} messages + summary`, `${sec(t.full.ttft_median)} → ${sec(t.trimmed.ttft_median)}`,
+    `${num(t.full.prompt_tokens)} → ${num(t.trimmed.prompt_tokens)} prompt tokens`]);
+  if (C) tiles.push([`In the cloud: added wait per 1,000 prompt tokens`, `${num(C.added_per_1k_fit, 2)} s`, `${C.name}; ${sec(C.steps.at(-1).ttft_median)} at ${num(C.steps.at(-1).prompt_tokens)} tokens`]);
   $("#tiles").replaceChildren(...tiles.map(([l, v, s]) => el("div", { className: "tile" }, el("div", { className: "label", textContent: l }), el("div", { className: "value", textContent: v }), el("div", { className: "sub", textContent: s }))));
 }
 
@@ -309,7 +341,14 @@ function renderTables() {
     M.flatMap((s) => s.steps.map((p) => [s, p])).sort((a, b) => a[1].ttft_median - b[1].ttft_median).map(([s, p], i) => [String(i + 1), s.name, num(p.prompt_tokens), sec(p.ttft_median)])));
   $("#tb-share").replaceChildren(table(["Model", "Prompt tokens", "Share before first token", "Median total time"], stepRows((p) => [pct(p.share_before_first), sec(p.total_median)])));
   $("#tb-dec").replaceChildren(table(["Model", "Prompt tokens", "Decode tokens/s", "Prefill tokens/s"], stepRows((p) => [num(p.decode_tok_s, 1), num(p.prefill_tok_s)])));
-  const name = Object.fromEntries(M.map((s) => [s.label, s.name]));
+  $("#tb-trim").replaceChildren(table(["Model", "History sent", "Prompt tokens", "Median", "p90", "Fastest", "Slowest", "Most common reply"],
+    D.trim.flatMap((t) => [t.full, t.trimmed].map((s) => [t.name, s === t.full ? `all ${s.history_msgs} messages` : `last ${t.trimmed_to} + summary`, num(s.prompt_tokens),
+      sec(s.ttft_median), sec(s.ttft_p90), sec(s.ttft_min), sec(s.ttft_max), `${s.replies[0].text} (${s.replies[0].count} of ${s.runs})`]))));
+  if (C) $("#tb-cloud").replaceChildren(table(["History messages", "Model", "Where", "Prompt tokens", "Median time to first token", "Fastest", "Slowest"],
+    C.steps.flatMap((c) => [C, ...M].map((s) => [s, s.steps.find((p) => p.history_msgs === c.history_msgs)]).filter(([, p]) => p)
+      .map(([s, p]) => [String(p.history_msgs), s.name, s.where, num(p.prompt_tokens), sec(p.ttft_median), sec(p.ttft_min), sec(p.ttft_max)]))));
+  const name = Object.fromEntries(D.models.map((s) => [s.label, s.name]));
+  $("#sm-runs").textContent = `All ${D.runs.length} sweep runs (trimming runs are in results/trim)`;
   $("#tb-runs").replaceChildren(table(["Model", "History messages", "Repeat", "Prompt tokens", "Time to first token", "Total time", "Decode tokens/s"],
     D.runs.slice().sort((a, b) => a.label.localeCompare(b.label) || a.history_msgs - b.history_msgs || a.rep - b.rep)
       .map((r) => [name[r.label], String(r.history_msgs), String(r.rep), num(r.prompt_tokens), num(r.ttft_s, 3) + " s", num(r.total_s, 3) + " s", r.decode_tok_per_s == null ? "" : num(r.decode_tok_per_s, 1)])));
@@ -320,10 +359,28 @@ function renderCharts() {
     detail: (p) => `p90 ${sec(p.ttft_p90)} · range ${sec(p.ttft_min)}–${sec(p.ttft_max)}`,
     aria: "Median time to first token against prompt tokens, for both models, with the fastest-to-slowest band" });
   rankChart($("#ch-rank"));
+  trimChart($("#ch-trim"));
+  if (C) lineChart($("#ch-cloud"), { series: [C], colors: ["--series-3"], value: (p) => p.ttft_median, lo: (p) => p.ttft_min, hi: (p) => p.ttft_max, fmt: sec, tick: (v) => num(v, 1) + " s",
+    detail: (p) => `p90 ${sec(p.ttft_p90)} · range ${sec(p.ttft_min)}–${sec(p.ttft_max)}`, aria: `Median time to first token against prompt tokens for ${C.name} in the cloud` });
   lineChart($("#ch-share"), { value: (p) => p.share_before_first, fmt: pct, tick: pct, top: 1, step: 0.2,
     detail: (p) => `of ${sec(p.total_median)} total`, aria: "Share of the reply time spent before the first token, against prompt tokens, for both models" });
   lineChart($("#ch-dec"), { value: (p) => p.decode_tok_s, fmt: (v) => num(v, 1) + " tokens/s", tick: (v) => num(v),
     detail: (p) => `prefill ${num(p.prefill_tok_s)} tokens/s`, aria: "Decode speed in tokens per second against prompt tokens, for both models" });
+}
+
+function renderFindings() {
+  $("#fd-trim").replaceChildren(...D.trim.map((t) => el("li", {}, el("b", { textContent: `${t.name}: ` }),
+    `${sec(t.full.ttft_median)} with the full history, ${sec(t.trimmed.ttft_median)} trimmed, ${num(t.full.ttft_median / t.trimmed.ttft_median, 0)} times shorter.`)),
+    el("li", {}, el("b", { textContent: "Did the reply invent an event? " }), "Nothing in the history is on Thursday. With the full history, both models invented one in 10 of 10 runs (the 7B model mostly moved Sam's Tuesday catch-up to Thursday). Trimmed, the 7B model said nothing was scheduled in 10 of 10 runs; the 1.5B model still invented one every time. Every reply is in the table view and the CSVs."),
+    el("li", { textContent: "The history is one 12-message conversation repeated, which may itself confuse a model. Treat the answer quality as a reason to read your own replies, not as proof that trimming makes answers better." }));
+  if (!C) return;
+  const last = C.steps.at(-1), lap = M.map((s) => [s, s.steps.find((p) => p.history_msgs === last.history_msgs)]);
+  $("#sub-cloud").textContent = `The same harness pointed at a hosted API: ${C.name}, thinking turned off, ${C.steps.length} lengths up to ${last.history_msgs} history messages (the free tier allows 8,000 prompt tokens a minute), 10 runs each. Times include the network round trip. Median line, fastest-to-slowest band; its own scale, because on the laptop's scale it would be a flat line.`;
+  $("#fd-cloud").replaceChildren(
+    el("li", {}, el("b", { textContent: "Added wait per 1,000 prompt tokens: " }), `${num(C.added_per_1k_fit, 2)} s in the cloud, against ${lap.map(([s]) => `${num(s.added_per_1k_fit, 1)} s (${s.name})`).join(" and ")} on the laptop.`),
+    el("li", {}, el("b", { textContent: `At ${last.history_msgs} history messages: ` }), `${sec(last.ttft_median)} in the cloud (${num(last.prompt_tokens)} tokens), against ${lap.map(([s, p]) => `${sec(p.ttft_median)} (${s.name})`).join(" and ")} on the laptop. The wait still grows with the prompt; the cloud only makes each token cheaper.`),
+    el("li", {}, el("b", { textContent: "Answers: " }), "with no history it said it was checking the calendar (10 of 10 runs); with any history it invented Thursday meetings (30 of 30). Faster is not more accurate."),
+    el("li", { textContent: `Different model and tokenizer from the laptop runs, so the same history counts as a few more tokens. ${last.history_msgs * 2} history messages (about 7,300 tokens) were rejected every time with HTTP 413: a free tier refuses any single request bigger than its tokens-a-minute limit. Run the harness on your own provider before quoting a number.` }));
 }
 
 const themes = ["auto", "light", "dark"];
@@ -335,9 +392,9 @@ $("#theme").addEventListener("click", () => {
 let resizeT; addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(renderCharts, 150); });
 
 fetch("data.json").then((r) => r.json()).then((data) => {
-  D = data; M = D.models;
-  legend($("#lg-ttft"), true); legend($("#lg-rank"), false, true); legend($("#lg-share")); legend($("#lg-dec"));
-  renderTiles(); renderTables(); renderCharts();
+  D = data; M = D.models.filter((m) => m.where === "laptop"); C = D.models.find((m) => m.where === "cloud");
+  legend($("#lg-ttft"), true); legend($("#lg-rank"), false, true); legend($("#lg-trim"), false, true); legend($("#lg-share")); legend($("#lg-dec"));
+  renderTiles(); renderTables(); renderCharts(); renderFindings();
 }).catch((e) => { $("#tiles").replaceChildren(el("p", { textContent: "Could not load data.json (" + e.message + "). Open this page through a web server, not as a local file." })); });
 </script>
 </body>

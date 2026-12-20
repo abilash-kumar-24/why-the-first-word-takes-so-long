@@ -1,0 +1,41 @@
+label,model,history_msgs,rep,prompt_tokens,prompt_tokens_estimated,output_tokens,ttft_s,total_s,decode_tok_per_s,reply
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,0,1655,0,22,0.3569,0.4009,477.12,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,0,229,0,19,0.0537,0.0883,520.83,"I'm checking your calendar for Thursday, 17 December 2026."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,0,3783,0,25,0.3191,0.3781,406.84,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,0,591,0,25,0.0909,0.1393,496.81,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,1,592,0,25,0.0871,0.1341,510.71,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,1,3783,0,25,0.419,0.4653,517.71,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,1,229,0,19,0.106,0.1436,478.97,"I'm checking your calendar for Thursday, 17 December 2026."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,1,1656,0,22,0.2884,0.341,399.42,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,2,1656,0,22,0.2844,0.3289,471.47,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,2,227,0,19,0.2121,0.2469,517.03,"I'm checking your calendar for Thursday, 17 December 2026."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,2,3783,0,25,0.3345,0.3875,453.26,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,2,591,0,26,0.1024,0.1515,509.13,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,3,592,0,25,0.1476,0.1945,511.67,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,3,3785,0,25,0.4198,0.4408,1143.4,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,3,1656,0,22,0.2491,0.3405,229.77,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,3,228,0,19,0.0775,0.1684,198.15,"I'm checking your calendar for Thursday, 17 December 2026."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,4,3783,0,25,0.3543,0.402,502.47,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,4,1656,0,22,0.2883,0.3435,380.42,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,4,593,0,16,0.1247,0.2468,122.85,On Thursday afternoon you have a 2 pm meeting with the design team.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,4,230,0,34,0.0773,0.2499,191.1,"I'm checking your calendar for Thursday, 17 December 2026, from 12:00 to 18:00."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,5,228,0,34,0.0885,0.2171,256.74,"I'm checking your calendar for Thursday, 17 December 2026, from 12:00 to 18:00."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,5,3784,0,25,0.5785,0.6243,524.02,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,5,1656,0,22,0.2813,0.3724,230.36,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,5,591,0,25,0.1294,0.2715,168.89,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,6,3783,0,25,0.3377,0.3841,517.81,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,6,1656,0,22,0.2806,0.3821,206.88,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,6,592,0,26,0.1421,0.231,281.08,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,6,228,0,19,0.0741,0.1658,196.37,"I'm checking your calendar for Thursday, 17 December 2026."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,7,592,0,25,0.089,0.1446,431.84,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,7,228,0,34,0.0626,0.1976,244.43,"I'm checking your calendar for Thursday, 17 December 2026, from 12:00 to 18:00."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,7,1656,0,25,0.1728,0.2188,522.27,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,7,3784,0,25,0.3989,0.4449,521.36,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,8,3784,0,25,0.368,0.377,2646.74,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,8,230,0,34,0.0635,0.1255,531.99,"I'm checking your calendar for Thursday, 17 December 2026, from 12:00 to 18:00."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,8,1656,0,22,0.2861,0.3317,460.33,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,8,592,0,25,0.2017,0.2552,448.66,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,160,9,3783,0,25,0.5042,0.6465,168.56,You have a client review at 2 pm and a one-on-one with your manager at 4 pm on Thursday.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,16,9,592,0,26,0.0917,0.139,527.79,You have a design review at 2 pm and a one-on-one with your manager at 4 pm on Thursday afternoon.
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,0,9,227,0,34,0.0664,0.2956,143.97,"I'm checking your calendar for Thursday, 17 December 2026, from 12:00 to 18:00."
+hosted-qwen3.8-27b,qwen/qwen3.8-27b,64,9,1655,0,22,0.1677,0.2079,521.52,You have a client review at 2 pm and a team sync at 4 pm on Thursday afternoon.

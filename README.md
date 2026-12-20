@@ -1,6 +1,6 @@
 # Why the first word takes so long
 
-How much of a voice assistant's wait before its first word comes from the length of the conversation, rather than the size of the model? 120 timed runs on two local models, with the history growing from 215 to 10,710 tokens. The experiment, code, raw timings and results are in [`02-prefill-decode/`](02-prefill-decode/).
+How much of a voice assistant's wait before its first word comes from the length of the conversation, rather than the size of the model? 120 timed runs on two local models, with the history growing from 215 to 10,710 tokens, then two follow-ups: trimming the history (17 to 19 times shorter wait) and the same test on a hosted model in the cloud. The experiment, code, raw timings and results are in [`02-prefill-decode/`](02-prefill-decode/).
 
 **Interactive results:** [abilash-kumar-24.github.io/why-the-first-word-takes-so-long](https://abilash-kumar-24.github.io/why-the-first-word-takes-so-long/) (every run, model by model).
 

@@ -6,9 +6,11 @@ export_site_data.py imports load() and step_stats(), so the page and summary.md 
 """
 import csv
 import statistics as st
+from collections import Counter
 from pathlib import Path
 
 R = Path(__file__).parent / "results"
+COLORS = {"local-1.5b": "#257de0", "local-7b": "#f47230", "hosted-qwen3.8-27b": "#00b894"}
 
 
 def load():
@@ -54,11 +56,30 @@ def step_stats(by):
     return out
 
 
+def trim_stats():
+    """{label: {trimmed_to: stats}} from results/trim/*.csv (run.py --trim). trimmed_to 0 = full history."""
+    by = {}
+    for p in sorted((R / "trim").glob("*.csv")):
+        for r in csv.DictReader(p.open()):
+            by.setdefault(r["label"], {}).setdefault(int(r["trimmed_to"]), []).append(r)
+    out = {}
+    for label, conds in by.items():
+        out[label] = {}
+        for t, g in sorted(conds.items()):
+            ttft = [float(r["ttft_s"]) for r in g]
+            out[label][t] = {"runs": len(g), "history_msgs": int(g[0]["history_msgs"]), "model": g[0]["model"],
+                             "prompt_tokens": st.median(float(r["prompt_tokens"]) for r in g),
+                             "ttft_median": st.median(ttft), "ttft_p90": p90(ttft), "ttft_min": min(ttft), "ttft_max": max(ttft),
+                             "replies": [{"text": k, "count": n} for k, n in Counter(r["reply"] for r in g).most_common()]}
+    return out
+
+
 def main():
     by = load()
     if not by:
         raise SystemExit("No results yet. Run run.py first.")
     stats = step_stats(by)
+    trims = trim_stats()
 
     f = lambda x, d=2: "" if x is None else f"{x:.{d}f}"
     lines = ["| Model | History msgs | Prompt tokens | Runs | Median TTFT (s) | p90 TTFT (s) | Added s per 1k tokens since previous length | Prefill tok/s | Median decode tok/s | Share of wait before first token |",
@@ -73,6 +94,19 @@ def main():
               "prompt grows), so the fit's intercept is below zero and is not reported."]
     if any(m["tokens_estimated"] for m in stats.values()):
         lines += ["", "Some endpoints returned no token usage; those prompt sizes are estimated as characters / 4."]
+    if trims:
+        lines += ["", "## Trimming the history (results/trim)", "",
+                  "Full history vs the last N messages plus a summary of the earlier ones, run alternately in random order.", "",
+                  "| Model | History | Prompt tokens | Runs | Median TTFT (s) | p90 TTFT (s) |", "|---|---|---|---|---|---|"]
+        for label, conds in trims.items():
+            for t, s in conds.items():
+                what = f"full ({s['history_msgs']} messages)" if t == 0 else f"last {t} messages + summary"
+                lines.append(f"| {label} | {what} | {s['prompt_tokens']:.0f} | {s['runs']} | {s['ttft_median']:.3f} | {s['ttft_p90']:.3f} |")
+        lines += ["", "Most common replies (every reply is in the CSV):", ""]
+        for label, conds in trims.items():
+            for t, s in conds.items():
+                top = "; ".join(f'{r["count"]}x "{r["text"]}"' for r in s["replies"][:2])
+                lines.append(f"- {label}, {'full' if t == 0 else 'trimmed'}: {top}")
     (R / "summary.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
 
@@ -81,8 +115,9 @@ def main():
     fig, ax = plt.subplots(figsize=(7, 4.2))
     for label, m in stats.items():
         xs = [s["prompt_tokens"] for s in m["steps"]]
-        ax.plot(xs, [s["ttft_median"] for s in m["steps"]], marker="o", label=label)
-        ax.fill_between(xs, [s["ttft_min"] for s in m["steps"]], [s["ttft_max"] for s in m["steps"]], alpha=0.15)
+        c = COLORS.get(label)  # same colors as the interactive page; other labels get matplotlib's
+        ax.plot(xs, [s["ttft_median"] for s in m["steps"]], marker="o", label=label, color=c)
+        ax.fill_between(xs, [s["ttft_min"] for s in m["steps"]], [s["ttft_max"] for s in m["steps"]], alpha=0.15, color=c)
     ax.set_xlabel("Prompt tokens"); ax.set_ylabel("Time to first token (s): median, band = min to max")
     ax.set_title("Time to first token grows with prompt length"); ax.grid(alpha=.3); ax.legend()
     fig.tight_layout(); fig.savefig(R / "ttft_vs_prompt.png", dpi=160)
