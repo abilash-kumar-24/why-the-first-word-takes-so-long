@@ -1,4 +1,4 @@
-"""Post 2: Why the first word takes so long.
+"""Why the first word takes so long.
 
 Measures time to first token (TTFT, dominated by prefill) and decode speed
 for the calendar assistant at growing prompt lengths, on any
@@ -7,7 +7,7 @@ OpenAI-compatible endpoint (Ollama, LM Studio, hosted APIs).
 The prompt grows the way it does in a real assistant: same system prompt and
 tools, plus more conversation history each step. A random nonce at the very
 start of every request defeats prefix caching, so each run pays full prefill
-(caching is post 4's topic).
+(caching is not measured here).
 
 With --trim N, each length runs twice per repeat, in random order: with the
 full history, and with only the last N messages plus a short summary of the

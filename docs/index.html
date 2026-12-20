@@ -84,15 +84,15 @@ footer { color: var(--text-secondary); font-size: 13px; }
 <div class="wrap">
   <header>
     <div class="topbar">
-      <p class="eyebrow">What Makes Applied AI Better · Post 2</p>
+      <p class="eyebrow">Prefill vs decode · December 2026</p>
       <button class="theme-btn" id="theme" type="button">Theme: auto</button>
     </div>
     <h1>Why the first word takes so long</h1>
     <p class="lede">A calendar voice assistant was asked the same question on two local models, Qwen 2.5 1.5B and 7B, while the conversation history before it grew from 215 to 10,710 tokens. Caching was defeated, so every run paid to read the whole prompt. Then two follow-ups: trimming the history, and the same test on a hosted model in the cloud. Every run is below.</p>
     <div class="links">
       <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long">Repository</a>
-      <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long/tree/main/02-prefill-decode">Experiment, code and method</a>
-      <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long/tree/main/02-prefill-decode/results">Raw timings</a>
+      <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long/tree/main/prefill-decode">Experiment, code and method</a>
+      <a href="https://github.com/abilash-kumar-24/why-the-first-word-takes-so-long/tree/main/prefill-decode/results">Raw timings</a>
     </div>
   </header>
 
@@ -137,7 +137,7 @@ footer { color: var(--text-secondary); font-size: 13px; }
 
   <section class="card" aria-labelledby="h-dec">
     <h2 id="h-dec">The reply itself slows down too, but much less</h2>
-    <p class="sub-h">Decode speed once the reply has started, median of 10 runs. Each new token attends over a longer context; that is post 3's topic.</p>
+    <p class="sub-h">Decode speed once the reply has started, median of 10 runs. Each new token attends over a longer context.</p>
     <div class="legend" id="lg-dec"></div>
     <div id="ch-dec"></div>
     <details class="tv"><summary>Table view</summary><div id="tb-dec"></div></details>

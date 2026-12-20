@@ -1,4 +1,4 @@
-# 02 · Why the first word takes so long
+# Why the first word takes so long
 
 ## Question
 
@@ -19,7 +19,7 @@ The same calendar voice assistant (`system_prompt.txt`) gets the same final ques
 | Trimming | the 520-message history sent in full, or cut to the last 20 messages plus a five-sentence summary of the rest (`history_summary.txt`) appended to the system prompt; both versions alternate in random order, 10 runs each per model (`results/trim/`) |
 | Cloud | Groq API, `qwen/qwen3.8-27b`, `reasoning_effort: none` (no thinking), free tier; 0 to 160 history messages, 10 runs each, paced to stay under the 8,000 prompt tokens a minute limit (`results/hosted-qwen3.8-27b.csv`) |
 | Settings | streaming, temperature 0, max 64 output tokens, 2 s pause between calls |
-| Caching | defeated: a random nonce at the start of every request, so every run pays full prefill (caching is post 4) |
+| Caching | defeated: a random nonce at the start of every request, so every run pays full prefill (caching is not measured here) |
 | Models | `qwen2.5:1.5b` (build `65ec06548149`) and `qwen2.5:7b` (build `845dbda0ea48`), both Q4_K_M, each wrapped with a 16,384-token context (`qwen2.5:1.5b-16k`, `qwen2.5:7b-16k`; see Known gotchas) |
 | Server | Ollama 0.40.16, `OLLAMA_FLASH_ATTENTION=1`, `OLLAMA_KV_CACHE_TYPE=q8_0`, one request at a time; one unrecorded warm-up call per model |
 | Hardware | MacBook Air, Apple M4 (10-core CPU, 8-core GPU), 16 GB RAM, macOS 15.2, fanless, plugged in |
@@ -39,7 +39,7 @@ The same calendar voice assistant (`system_prompt.txt`) gets the same final ques
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt   # from the repo root
-cd 02-prefill-decode && python analyze.py
+cd prefill-decode && python analyze.py
 python export_site_data.py   # rebuilds docs/data.json for the interactive page
 ```
 
@@ -84,7 +84,7 @@ For your own provider, change `--base-url`, `--model` and `--key-env`. Then:
 2. **Stay inside the rate limit.** `--tpm` paces calls by prompt size; set it a little below your tokens-a-minute limit. A free tier also rejects any single request bigger than that limit: here 320 messages (about 7,300 tokens) failed every time with `HTTP 413`, so `--steps` stops at 160.
 3. **Check `prompt_tokens`.** It comes from the provider's usage report, so it is exact. If it is missing, the row is flagged as estimated.
 4. **Expect more noise.** Hosted timings include the network round trip and the provider's queue, which this script cannot separate from prefill. Run at a quiet hour, keep 10 repeats, and read the p90 as well as the median.
-5. **Caching stays defeated.** The nonce at the start of the prompt stops provider-side prompt caching too, so you measure the uncached worst case. Post 4 measures what caching saves.
+5. **Caching stays defeated.** The nonce at the start of the prompt stops provider-side prompt caching too, so you measure the uncached worst case.
 6. **Compare by history length, not by token count, across models.** Different tokenizers count the same history differently: 160 messages were 3,450 tokens on Qwen 2.5 and 3,783 on Qwen 3.8.
 
 What to take from your run: the slope (`added per 1,000 tokens` in `results/summary.md`) times your longest realistic conversation is the worst-case wait before the first word.
@@ -94,7 +94,7 @@ What to take from your run: the slope (`added per 1,000 tokens` in `results/summ
 - **Ollama silently cuts long prompts.** Its default context here was 4,096 tokens. A 10,710-token prompt came back as 4,087 prompt tokens, and its TTFT looked far too fast. Nothing errors. Check the `prompt_tokens` column against the length you meant to send, and raise the context (`PARAMETER num_ctx` in a Modelfile, as above, or `OLLAMA_CONTEXT_LENGTH` for the whole server).
 - **Characters / 4 underestimates tokens.** For this prompt it gave 7,562 tokens where the server counted 10,710. `run.py` falls back to that estimate only when the server reports no usage, and flags those rows.
 - **The first call to a model includes loading it.** The first short request took 1.9 s and the next one 0.3 s on the 1.5B model. Warm each model up first.
-- **Groq rejects Python's default User-Agent** (`HTTP 403`, Cloudflare error 1010), as found in post 1. `run.py` sends its own.
+- **Groq rejects Python's default User-Agent** (`HTTP 403`, Cloudflare error 1010). `run.py` sends its own.
 - **A Mac sleeps during long runs,** which pauses them. Run with `caffeinate -i`, plugged in with the lid open. This MacBook Air has no fan: the first and last repeats at each length were within normal run-to-run spread, so no slowdown from heat showed up here.
 
 ## Result
@@ -135,7 +135,7 @@ The full table is in [`results/summary.md`](results/summary.md). Raw timings are
 
 ### 4. The reply itself also slows down as the prompt grows
 
-Decode speed fell by 28% on both models across the range: from 68.3 to 49.3 tokens/s (1.5B) and from 21.1 to 15.2 tokens/s (7B). Each new token attends over a longer context (the KV cache, post 3). It matters far less than prefill here, because the replies are short.
+Decode speed fell by 28% on both models across the range: from 68.3 to 49.3 tokens/s (1.5B) and from 21.1 to 15.2 tokens/s (7B). Each new token attends over a longer context (the KV cache). It matters far less than prefill here, because the replies are short.
 
 ### 5. Trimming the history cut the wait 17 to 19 times
 
